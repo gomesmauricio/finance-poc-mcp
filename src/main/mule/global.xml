@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:api-gateway="http://www.mulesoft.org/schema/mule/api-gateway" xmlns:mcp="http://www.mulesoft.org/schema/mule/mcp"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/mcp http://www.mulesoft.org/schema/mule/mcp/current/mule-mcp.xsd
+http://www.mulesoft.org/schema/mule/api-gateway http://www.mulesoft.org/schema/mule/api-gateway/current/mule-api-gateway.xsd">
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="01775748-8036-4355-8375-1b2d3b1efb1f" >
+		<http:listener-connection host="0.0.0.0" port="8081" usePersistentConnections="false"/>
+	</http:listener-config>
+	<mcp:server-config name="MCP_Server" doc:name="MCP Server" doc:id="baa3d94f-4a33-4ec0-b233-a4056210cc78" serverName="mule-server-mcp" serverVersion="1.0.0">
+		<mcp:sse-server-connection listenerConfig="HTTP_Listener_config" sseEndpointPath="/message" />
+	</mcp:server-config>
+	<flow name="Logger-Start" doc:id="78efb378-e3ed-4581-be0b-1a92287f290b" >
+		<logger level="INFO" doc:name="Logger-start" doc:id="46f154da-d23c-4309-b780-1d95fdd99645" message='#["\n"] ::: Obeter Saldo - Processo iniciado :::' />
+	</flow>
+	<flow name="Logger-end" doc:id="bd562bca-b6d4-4414-98f0-f6536d4b1de8" >
+		<logger level="INFO" doc:name="Logger-end" doc:id="d26c747d-3cc8-48b3-aef2-04340f0f18e8" message="#[payload]" />
+	</flow>
+</mule>

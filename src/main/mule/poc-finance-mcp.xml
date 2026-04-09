@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:mcp="http://www.mulesoft.org/schema/mule/mcp"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/mcp http://www.mulesoft.org/schema/mule/mcp/current/mule-mcp.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<flow name="Saldo" doc:id="9acd4bff-7261-4d9a-8fd2-a0ea4364490a" >
+		<mcp:tool-listener doc:name="MCP Server - Tool Listener" doc:id="4a0ee832-0773-4b07-864d-d6fce1bcfada" config-ref="MCP_Server" name="consultaSaldo">
+			<mcp:description ><![CDATA[Retorna o saldo atual da conta do cliente. Use quando o usuário perguntar quanto dinheiro possui, saldo disponível ou limite para gastos.]]></mcp:description>
+			<mcp:parameters-schema ><![CDATA[{
+  "type": "object",
+  "properties": {
+    "clienteId": {
+      "type": "string",
+      "description": "Identificador único do cliente"
+    }
+  },
+  "required": ["clienteId"]
+}]]></mcp:parameters-schema>
+			<mcp:responses>
+				<mcp:text-tool-response-content text='#[write(payload, "application/json")]' />
+			</mcp:responses>
+		</mcp:tool-listener>
+		<flow-ref doc:name="Logger-Start" doc:id="271d8dc9-e7f2-4d11-a2e3-f0b551e82ba8" name="Logger-Start"/>
+		<ee:transform doc:name="MockSaldo" doc:id="c444a790-3ebe-448f-8591-f1ea3770f8b2" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  success: true,
+  data: {
+    saldo: 1500
+  },
+  message: "Saldo retornado com sucesso"
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<flow-ref doc:name="Logger-end" doc:id="7654b937-31fa-4eb3-9db8-8df1eba899b1" name="Logger-end"/>
+	</flow>
+	<flow name="Extrato" doc:id="1e473137-09a0-49c0-a384-0105fe62aedf" >
+		<mcp:tool-listener doc:name="MCP Server - Tool Listener" doc:id="5a95851f-ea93-4229-8563-8e3ca53352cb" config-ref="MCP_Server" name="Extrato">
+			<mcp:description ><![CDATA[Retorna a lista de transações financeiras do cliente. Use quando o usuário perguntar sobre extrato, movimentações, gastos ou histórico financeiro.]]></mcp:description>
+			<mcp:parameters-schema ><![CDATA[{
+  "type": "object",
+  "properties": {
+    "clienteId": {
+      "type": "string"
+    },
+    "periodo": {
+      "type": "string",
+      "description": "Período do extrato, ex: ultimo_mes"
+    }
+  },
+  "required": ["clienteId"]
+}]]></mcp:parameters-schema>
+			<mcp:responses >
+				<mcp:text-tool-response-content text='#[write(payload, "application/json")]' />
+			</mcp:responses>
+		</mcp:tool-listener>
+		<flow-ref doc:name="Logger-Start" doc:id="9d5e5013-011d-4099-a203-30a50a1a7407" name="Logger-Start"/>
+		<ee:transform doc:name="Mock-Extrato" doc:id="f7236231-aa53-4127-bd3a-7754de5019d4" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[{
+  "success": true,
+  "data": {
+    "transacoes": [
+      {
+        "tipo": "CREDITO",
+        "valor": 3500.00,
+        "descricao": "Salário recebido"
+      },
+      {
+        "tipo": "DEBITO",
+        "valor": -150.75,
+        "descricao": "Compra supermercado"
+      },
+      {
+        "tipo": "DEBITO",
+        "valor": -89.90,
+        "descricao": "Pagamento internet"
+      },
+      {
+        "tipo": "CREDITO",
+        "valor": 200.00,
+        "descricao": "Transferência recebida"
+      },
+      {
+        "tipo": "DEBITO",
+        "valor": -59.99,
+        "descricao": "Assinatura streaming"
+      }
+    ]
+  },
+  "message": "Transações retornadas com sucesso"
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<flow-ref doc:name="Logger-end" doc:id="aee9a377-5317-4c77-949e-d657c1cd0e56" name="Logger-end"/>
+	</flow>
+	<flow name="Contas-Pagar" doc:id="2c91edf6-6d61-4434-8aa5-20e6fec41537" >
+		<mcp:tool-listener doc:name="MCP Server - Tool Listener" doc:id="e685aa1b-2a80-4a8e-8c27-82c752fdaada" config-ref="MCP_Server" name="Contas-a-pagar">
+			<mcp:description ><![CDATA[Retorna contas pendentes de pagamento do cliente. Use quando o usuário perguntar sobre boletos, contas a pagar ou débitos em aberto.]]></mcp:description>
+			<mcp:parameters-schema ><![CDATA[{
+  "type": "object",
+  "properties": {
+    "clienteId": {
+      "type": "string"
+    }
+  },
+  "required": ["clienteId"]
+}]]></mcp:parameters-schema>
+			<mcp:responses >
+				<mcp:text-tool-response-content text='#[write(payload, "application/json")]' />
+			</mcp:responses>
+		</mcp:tool-listener>
+		<flow-ref doc:name="Logger-Start" doc:id="823a6a8e-654d-4965-bb0c-ee8935e0e974" name="Logger-Start"/>
+		<ee:transform doc:name="Transform Message" doc:id="f4525d3e-9cb1-4060-903e-f4bba770e1c2" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+import * from dw::core::Periods
+output application/json
+var descricoes = ["Luz", "Água", "Internet", "Cartão", "Aluguel"]
+---
+{
+  success: true,
+  data: {
+    contas: descricoes map (item, index) -> {
+      descricao: "Conta de " ++ item,
+      valor: (random() * 1000) as Number {format: "##.##"},
+      vencimento: (now() + days(index + 1)) as String {format: "yyyy-MM-dd"}
+    }
+  },
+  message: "Contas geradas dinamicamente"
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<flow-ref doc:name="Logger-end" doc:id="0397ce44-b699-46eb-bd8e-2eef5074d41c" name="Logger-end"/>
+	</flow>
+	<flow name="Transferencia-mcpFlow" doc:id="92ab04c7-4759-41c3-9730-4a8553185025" >
+		<mcp:tool-listener doc:name="Tranferencia - Tool Listener" doc:id="5799643a-3ad4-442d-b65c-6362afb95de5" config-ref="MCP_Server" name="Transferencia">
+			<mcp:description ><![CDATA[Realiza uma transferência de dinheiro para outra conta. Use quando o usuário solicitar envio de dinheiro, transferência bancária ou pagamento para outra pessoa.]]></mcp:description>
+			<mcp:parameters-schema ><![CDATA[{
+  "type": "object",
+  "properties": {
+    "clienteId": {
+      "type": "string"
+    },
+    "valor": {
+      "type": "number",
+      "description": "Valor da transferência"
+    },
+    "destino": {
+      "type": "string",
+      "description": "Conta ou chave de destino"
+    }
+  },
+  "required": ["clienteId", "valor", "destino"]
+}]]></mcp:parameters-schema>
+			<mcp:responses >
+				<mcp:text-tool-response-content text='#[write(payload, "application/json")]' />
+			</mcp:responses>
+		</mcp:tool-listener>
+		<flow-ref doc:name="Logger-Start" doc:id="0cd205f3-c062-4b22-b8e1-15a590fc7101" name="Logger-Start"/>
+		<ee:transform doc:name="Transform Message" doc:id="f5763c7f-7110-4647-bbe3-2db9c840d777" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  success: true,
+  data: {
+    protocolo: now() as String {format: "yyyyMMddHHmmss"}
+  },
+  message: "Operação realizada com sucesso"
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<flow-ref doc:name="Logger-end" doc:id="f962558f-d78b-4e0b-9372-06af461bcee7" name="Logger-end"/>
+	</flow>
+	<flow name="listar-operacoes-flow">
+
+    <mcp:tool-listener doc:name="MCP Server - Tool Listener" doc:id="fdb3ff84-1ccc-4de5-878d-cbb0691a872d" config-ref="MCP_Server" name="listar-operacoes">
+			<mcp:description ><![CDATA[Lista todas as operações financeiras disponíveis na API, incluindo saldo, extrato, transferência e contas a pagar]]></mcp:description>
+			<mcp:parameters-schema ><![CDATA[{
+  "type": "object",
+  "properties": {}
+}]]></mcp:parameters-schema>
+			<mcp:responses >
+				<mcp:text-tool-response-content text='#[write(payload, "application/json")]' />
+			</mcp:responses>
+		</mcp:tool-listener>
+		<ee:transform doc:name="Transform Message" doc:id="ff8e9a71-d36d-4137-97dc-7078f66c4d53" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[ %dw 2.0
+output application/json
+---
+{
+	success: true,
+	data: {
+		operacoes: [{
+			nome: "consultarSaldo",
+			descricao: "Retorna o saldo atual do cliente",
+			parametros: ["clienteId"]
+		},
+              {
+			nome: "consultarExtrato",
+			descricao: "Retorna o extrato de transações do cliente",
+			parametros: ["clienteId"]
+		},
+              {
+			nome: "realizarTransferencia",
+			descricao: "Realiza transferência entre contas",
+			parametros: ["valor", "contaDestino"]
+		},
+              {
+			nome: "contasPagar",
+			descricao: "Lista contas pendentes do cliente",
+			parametros: ["clienteId"]
+		}]
+	},
+	message: "Operações disponíveis retornadas com sucesso"
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+
+</flow>
+</mule>
