@@ -42,8 +42,6 @@ A ideia central é permitir que um cliente de IA (como o Cursor IDE) interaja co
 
 ---
 
----
-
 ## ▶️ Como Executar o Projeto
 
 ### 1. Pré-requisitos
